@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BS & Academic Library + MCQ Practice</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: #f4f6f9;
+      color: #1f2937;
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .library-app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .app-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .app-header h1 {
+      font-size: 1.75rem;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .app-header p {
+      font-size: 0.95rem;
+      color: #475569;
+      margin-bottom: 14px;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .controls {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    #searchInput:focus,
+    .filters select:focus,
+    #mcqSubjectFilter:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filters select,
+    #mcqSubjectFilter {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.9rem;
+      color: #1e293b;
+    }
+
+    .control-footer,
+    .mcq-top-row,
+    .mcq-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    #resetBtn,
+    #resetQuizBtn {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 7px;
+    }
+
+    #resetBtn:hover,
+    #resetQuizBtn:hover {
+      background: #cbd5e1;
+    }
+
+    #submitQuizBtn {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 7px;
+    }
+
+    #submitQuizBtn:hover {
+      background: #15803d;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .book-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 4px solid #2563eb;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .system-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      background: #dbeafe;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .access-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-portal,
+    .badge-web,
+    .badge-search-reader {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-verify {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .book-card h2 {
+      font-size: 1.05rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: #475569;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .read-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: #2563eb;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.2s ease;
+    }
+
+    .read-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      background: #ffffff;
+      border-radius: 12px;
+      color: #64748b;
+    }
+
+    .mcq-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .mcq-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .mcq-subject {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .mcq-question {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .mcq-options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .mcq-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .mcq-option.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+
+    .mcq-option.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+
+    .mcq-feedback {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #334155;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border-left: 3px solid #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="library-app">
+    <header class="app-header">
+      <h1>BS & Academic Library + MCQ Tests</h1>
+      <p>Browse textbooks by system, level, subject, or branch — or practice BS-level MCQs.</p>
+      <nav class="mode-tabs" aria-label="App sections">
+        <button id="booksTabBtn" class="tab-btn active" type="button">Books Library</button>
+        <button id="mcqTabBtn" class="tab-btn" type="button">MCQ Practice Test</button>
+      </nav>
+    </header>
+
+    <!-- BOOKS SECTION -->
+    <section id="booksSection">
+      <div class="controls">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search by book title, subject, or branch..."
+        />
+
+        <div class="filters">
+          <select id="systemFilter">
+            <option value="">All Systems</option>
+          </select>
+          <select id="levelFilter">
+            <option value="">All Levels</option>
+          </select>
+          <select id="subjectFilter">
+            <option value="">All Subjects</option>
+          </select>
+          <select id="branchFilter">
+            <option value="">All Branches</option>
+          </select>
+        </div>
+
+        <div class="control-footer">
+          <span id="resultsCount">0 books found</span>
+          <button id="resetBtn" type="button">Reset Filters</button>
+        </div>
+      </div>
+
+      <main id="booksGrid" class="books-grid"></main>
+    </section>
+
+    <!-- MCQ SECTION -->
+    <section id="mcqSection" class="hidden">
+      <div class="controls mcq-controls">
+        <div class="mcq-top-row">
+          <select id="mcqSubjectFilter">
+            <option value="All">All BS Subjects</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Software Engineering">Software Engineering</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Biology">Biology</option>
+            <option value="Economics">Economics</option>
+          </select>
+          <div class="mcq-actions">
+            <span id="mcqScore">Score: 0 / 0</span>
+            <button id="submitQuizBtn" type="button">Check Answers</button>
+            <button id="resetQuizBtn" type="button">Reset Test</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="mcqContainer" class="mcq-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const booksData = [
+      // Pakistan Curriculum & BS/Associate Portals
+      {
+        id: "pctb-9-12",
+        title: "Punjab Curriculum & Textbook Board (Grades 9–12)",
+        system: "Pakistan",
+        level: "Matric / FSc",
+        subject: "Multi-Subject",
+        branch: "PCTB",
+        url: "https://pctb.punjab.gov.pk/E-Books",
+        accessType: "portal"
+      },
+      {
+        id: "nbf-fbise",
+        title: "National Book Foundation (Federal Board)",
+        system: "Pakistan",
+        level: "Matric / FSc",
+        subject: "Multi-Subject",
+        branch: "NBF",
+        url: "https://www.nbf.org.pk",
+        accessType: "verify"
+      },
+      {
+        id: "aiou-books-soft",
+        title: "AIOU Soft Books (BS / BA / B.Ed Clusters)",
+        system: "Pakistan",
+        level: "BS / Associate",
+        subject: "Multi-Subject",
+        branch: "AIOU",
+        url: "https://www.aiou.edu.pk/Books%20Soft.asp",
+        accessType: "portal"
+      },
+
+      // BS Core Sciences, Math, CS & Engineering
+      {
+        id: "openstax-core",
+        title: "OpenStax Core Sciences, Math & Economics",
+        system: "University",
+        level: "BS / Undergraduate",
+        subject: "Physics, Calculus, Biology, Chemistry, Economics",
+        branch: "OpenStax",
+        url: "https://openstax.org/subjects",
+        accessType: "open"
+      },
+      {
+        id: "hefferon-la",
+        title: "Linear Algebra",
+        system: "University",
+        level: "BS / Undergraduate",
+        subject: "Mathematics",
+        branch: "Linear Algebra",
+        url: "https://hefferon.net/linearalgebra/",
+        accessType: "pdf-web"
+      },
+      {
+        id: "jeffe-algo",
+        title: "Algorithms",
+        system: "University",
+        level: "BS / Undergraduate",
+        subject: "Computer Science",
+        branch: "Algorithms",
+        url: "https://jeffe.cs.illinois.edu/teaching/algorithms/",
+        accessType: "pdf-web"
+      },
+      {
+        id: "ostep-os",
+        title: "Operating Systems: Three Easy Pieces",
+        system: "University",
+        level: "BS / Undergraduate",
+        subject: "Computer Science",
+        branch: "Operating Systems",
+        url: "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+        accessType: "pdf-web"
+      },
+      {
+        id: "systems-net",
+        title: "Computer Networks: A Systems Approach",
+        system: "University",
+        level: "BS / Undergraduate",
+        subject: "Computer Science",
+        branch: "Networking",
+        url: "https://book.systemsapproach.org",
+        accessType: "web"
+      },
+      {
+        id: "freetechbooks-cs",
+        title: "FreeTechBooks CS, SE, AI, Databases & Math",
+        system: "University",
+        level: "BS / Graduate",
+        subject: "Computer Science & Software Engineering",
+        branch: "FreeTechBooks",
+        url: "https://freetechbooks.org/books/",
+        accessType: "open"
+      },
+      {
+        id: "freecomputerbooks-all",
+        title: "FreeComputerBooks Technical & Math Catalog",
+        system: "University",
+        level: "BS / Engineering",
+        subject: "CS, Electronics, Math, Physics",
+        branch: "FreeComputerBooks",
+        url: "https://freecomputerbooks.com/",
+        accessType: "open"
+      },
+      {
+        id: "mit-ocw-main",
+        title: "MIT OpenCourseWare Course Materials",
+        system: "University",
+        level: "BS / Graduate",
+        subject: "Engineering, CS, Math, Physics",
+        branch: "MIT OCW",
+        url: "https://ocw.mit.edu/",
+        accessType: "open"
+      },
+      {
+        id: "libretexts-main",
+        title: "LibreTexts OER Textbook Libraries",
+        system: "University",
+        level: "BS / Undergraduate",
+        subject: "Chemistry, Biology, Math, Physics, Engineering",
+        branch: "LibreTexts",
+        url: "https://www.libretexts.org/",
+        accessType: "open"
+      },
+      {
+        id: "open-textbook-library",
+        title: "Open Textbook Library (UMN)",
+        system: "University",
+        level: "BS / Undergraduate",
+        subject: "Multi-Subject Open Textbooks",
+        branch: "Open Education Network",
+        url: "https://open.umn.edu/opentextbooks",
+        accessType: "open"
+      },
+      {
+        id: "ncbi-mcb",
+        title: "Molecular Biology of the Cell (Bookshelf)",
+        system: "University",
+        level: "BS / Undergraduate",
+        subject: "Biology",
+        branch: "Cell Biology",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK21054/",
+        accessType: "search-reader"
+      },
+      {
+        id: "open-library-textbooks",
+        title: "Open Library Textbooks Subject Catalog",
+        system: "Global Catalog",
+        level: "School / BS",
+        subject: "Textbooks",
+        branch: "Internet Archive / Open Library",
+        url: "https://openlibrary.org/subjects/textbooks",
+        accessType: "search-reader"
+      },
+      {
+        id: "gutenberg-archive",
+        title: "Project Gutenberg Free eBooks",
+        system: "Public Domain",
+        level: "Reference / Classics",
+        subject: "History, Literature, Science",
+        branch: "Public Domain",
+        url: "https://www.gutenberg.org/",
+        accessType: "open"
+      }
+    ];
+
+    const mcqData = [
+      // Computer Science
+      {
+        id: "cs-1",
+        subject: "Computer Science",
+        question: "Which data structure uses LIFO (Last-In, First-Out) order?",
+        options: ["Queue", "Stack", "Binary Heap", "Hash Table"],
+        answer: 1,
+        explanation: "A stack pushes and pops elements from the top (LIFO)."
+      },
+      {
+        id: "cs-2",
+        subject: "Computer Science",
+        question: "Which scheduling algorithm can cause starvation without aging?",
+        options: ["Round Robin", "FIFO", "Shortest Job First (SJF)", "FCFS"],
+        answer: 2,
+        explanation: "SJF can repeatedly delay long processes if shorter jobs keep arriving."
+      },
+      {
+        id: "cs-3",
+        subject: "Computer Science",
+        question: "What is the average-case time complexity of binary search on a sorted array?",
+        options: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+        answer: 1,
+        explanation: "Binary search halves the remaining search space on each step."
+      },
+      {
+        id: "cs-4",
+        subject: "Computer Science",
+        question: "Which OSI layer is responsible for logical addressing and routing?",
+        options: ["Data Link", "Network", "Transport", "Session"],
+        answer: 1,
+        explanation: "The Network layer handles IP addressing and packet routing."
+      },
+
+      // Software Engineering
+      {
+        id: "se-1",
+        subject: "Software Engineering",
+        question: "Which Agile ceremony focuses on inspecting the team's process to improve in the next sprint?",
+        options: ["Daily Standup", "Sprint Retrospective", "Backlog Refinement", "Sprint Planning"],
+        answer: 1,
+        explanation: "The Sprint Retrospective reviews what went well and what to improve."
+      },
+      {
+        id: "se-2",
+        subject: "Software Engineering",
+        question: "Which testing level verifies how multiple modules or services work together?",
+        options: ["Unit Testing", "Integration Testing", "Smoke Testing", "Alpha Testing"],
+        answer: 1,
+        explanation: "Integration testing checks interfaces and interactions between components."
+      },
+
+      // Mathematics
+      {
+        id: "math-1",
+        subject: "Mathematics",
+        question: "For an invertible n × n matrix A, what is A⁻¹ · A?",
+        options: ["Zero matrix", "Identity matrix I", "Transpose Aᵀ", "Determinant |A|"],
+        answer: 1,
+        explanation: "Multiplying a matrix by its inverse yields the identity matrix."
+      },
+      {
+        id: "math-2",
+        subject: "Mathematics",
+        question: "What is the derivative of sin(x) with respect to x?",
+        options: ["-cos(x)", "cos(x)", "-sin(x)", "tan(x)"],
+        answer: 1,
+        explanation: "d/dx [sin(x)] = cos(x)."
+      },
+
+      // Physics
+      {
+        id: "phys-1",
+        subject: "Physics",
+        question: "What is the SI unit of electric charge?",
+        options: ["Ampere", "Volt", "Coulomb", "Ohm"],
+        answer: 2,
+        explanation: "Electric charge is measured in coulombs (C)."
+      },
+      {
+        id: "phys-2",
+        subject: "Physics",
+        question: "According to Newton's second law, force equals:",
+        options: ["m / a", "m · v", "m · a", "v / t"],
+        answer: 2,
+        explanation: "F = m · a (mass times acceleration)."
+      },
+
+      // Chemistry
+      {
+        id: "chem-1",
+        subject: "Chemistry",
+        question: "A solution with a pH of 7 at 25°C is:",
+        options: ["Strongly acidic", "Weakly basic", "Neutral", "Alkaline"],
+        answer: 2,
+        explanation: "At 25°C, pH 7 indicates equal concentrations of H⁺ and OH⁻ ions."
+      },
+      {
+        id: "chem-2",
+        subject: "Chemistry",
+        question: "What type of bond is formed by sharing electron pairs between atoms?",
+        options: ["Ionic bond", "Covalent bond", "Metallic bond", "Hydrogen bond"],
+        answer: 1,
+        explanation: "Covalent bonds involve the sharing of electron pairs."
+      },
+
+      // Biology
+      {
+        id: "bio-1",
+        subject: "Biology",
+        question: "Which organelle is primarily responsible for ATP synthesis in eukaryotes?",
+        options: ["Ribosome", "Mitochondrion", "Golgi apparatus", "Lysosome"],
+        answer: 1,
+        explanation: "Mitochondria generate most cellular ATP via oxidative phosphorylation."
+      },
+      {
+        id: "bio-2",
+        subject: "Biology",
+        question: "In DNA, adenine (A) pairs with which base?",
+        options: ["Cytosine (C)", "Guanine (G)", "Thymine (T)", "Uracil (U)"],
+        answer: 2,
+        explanation: "In DNA, A pairs with T via two hydrogen bonds."
+      },
+
+      // Economics
+      {
+        id: "econ-1",
+        subject: "Economics",
+        question: "Opportunity cost is best defined as:",
+        options: [
+          "Total accounting expense",
+          "Value of the next best alternative foregone",
+          "Fixed cost per unit",
+          "Marginal tax rate"
+        ],
+        answer: 1,
+        explanation: "Opportunity cost measures what you give up to pursue a choice."
+      },
+      {
+        id: "econ-2",
+        subject: "Economics",
+        question: "When the price of a normal good rises (ceteris paribus), quantity demanded usually:",
+        options: ["Increases", "Decreases", "Stays unchanged", "Doubles"],
+        answer: 1,
+        explanation: "By the law of demand, higher price leads to lower quantity demanded."
+      }
+    ];
+
+    const accessLabels = {
+      open: "Open Access",
+      "pdf-web": "PDF / Web",
+      portal: "E-Book Portal",
+      web: "Web Reader",
+      "search-reader": "Search Reader",
+      verify: "Verify Link"
+    };
+
+    // Tabs
+    const booksTabBtn = document.getElementById("booksTabBtn");
+    const mcqTabBtn = document.getElementById("mcqTabBtn");
+    const booksSection = document.getElementById("booksSection");
+    const mcqSection = document.getElementById("mcqSection");
+
+    booksTabBtn.addEventListener("click", () => {
+      booksTabBtn.classList.add("active");
+      mcqTabBtn.classList.remove("active");
+      booksSection.classList.remove("hidden");
+      mcqSection.classList.add("hidden");
+    });
+
+    mcqTabBtn.addEventListener("click", () => {
+      mcqTabBtn.classList.add("active");
+      booksTabBtn.classList.remove("active");
+      mcqSection.classList.remove("hidden");
+      booksSection.classList.add("hidden");
+    });
+
+    // Books Logic
+    const searchInput = document.getElementById("searchInput");
+    const systemFilter = document.getElementById("systemFilter");
+    const levelFilter = document.getElementById("levelFilter");
+    const subjectFilter = document.getElementById("subjectFilter");
+    const branchFilter = document.getElementById("branchFilter");
+    const resetBtn = document.getElementById("resetBtn");
+    const booksGrid = document.getElementById("booksGrid");
+    const resultsCount = document.getElementById("resultsCount");
+
+    function populateDropdown(selectEl, field) {
+      const uniqueValues = [...new Set(booksData.map((book) => book[field]))].sort();
+      uniqueValues.forEach((value) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        selectEl.appendChild(option);
+      });
+    }
+
+    function renderBooks(books) {
+      resultsCount.textContent = `${books.length} ${books.length === 1 ? "book" : "books"} found`;
+      booksGrid.innerHTML = "";
+
+      if (!books.length) {
+        booksGrid.innerHTML = `<div class="empty-state"><p>No textbooks match your current search or filters.</p></div>`;
+        return;
+      }
+
+      books.forEach((book) => {
+        const card = document.createElement("article");
+        card.className = "book-card";
+        const badgeLabel = accessLabels[book.accessType] || "Link";
+
+        card.innerHTML = `
+          <div>
+            <div class="badge-row">
+              <span class="system-tag">${book.system}</span>
+              <span class="access-badge badge-${book.accessType}">${badgeLabel}</span>
+            </div>
+            <h2>${book.title}</h2>
+            <div class="meta">
+              <strong>Level:</strong> ${book.level}<br>
+              <strong>Subject:</strong> ${book.subject}<br>
+              <strong>Branch:</strong> ${book.branch}
+            </div>
+          </div>
+          <a href="${book.url}" target="_blank" rel="noopener noreferrer" class="read-btn">
+            Open Book / Portal ↗
+          </a>
+        `;
+        booksGrid.appendChild(card);
+      });
+    }
+
+    function applyFilters() {
+      const q = searchInput.value.trim().toLowerCase();
+      const sys = systemFilter.value;
+      const lvl = levelFilter.value;
+      const sub = subjectFilter.value;
+      const br = branchFilter.value;
+
+      const filtered = booksData.filter((b) => {
+        const matchText =
+          !q ||
+          b.title.toLowerCase().includes(q) ||
+          b.subject.toLowerCase().includes(q) ||
+          b.branch.toLowerCase().includes(q) ||
+          b.system.toLowerCase().includes(q);
+        return (
+          matchText &&
+          (!sys || b.system === sys) &&
+          (!lvl || b.level === lvl) &&
+          (!sub || b.subject === sub) &&
+          (!br || b.branch === br)
+        );
+      });
+      renderBooks(filtered);
+    }
+
+    populateDropdown(systemFilter, "system");
+    populateDropdown(levelFilter, "level");
+    populateDropdown(subjectFilter, "subject");
+    populateDropdown(branchFilter, "branch");
+
+    [searchInput, systemFilter, levelFilter, subjectFilter, branchFilter].forEach((el) => {
+      el.addEventListener(el.tagName === "INPUT" ? "input" : "change", applyFilters);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      systemFilter.value = "";
+      levelFilter.value = "";
+      subjectFilter.value = "";
+      branchFilter.value = "";
+      applyFilters();
+    });
+
+    renderBooks(booksData);
+
+    // MCQ Logic
+    const mcqSubjectFilter = document.getElementById("mcqSubjectFilter");
+    const mcqContainer = document.getElementById("mcqContainer");
+    const mcqScore = document.getElementById("mcqScore");
+    const submitQuizBtn = document.getElementById("submitQuizBtn");
+    const resetQuizBtn = document.getElementById("resetQuizBtn");
+
+    let selectedAnswers = {};
+    let isGraded = false;
+
+    function getFilteredMcqs() {
+      const sub = mcqSubjectFilter.value;
+      return sub === "All" ? mcqData : mcqData.filter((q) => q.subject === sub);
+    }
+
+    function renderMcqs() {
+      const list = getFilteredMcqs();
+      mcqContainer.innerHTML = "";
+
+      list.forEach((q, idx) => {
+        const card = document.createElement("article");
+        card.className = "mcq-card";
+        const chosen = selectedAnswers[q.id];
+
+        const optionsHtml = q.options
+          .map((opt, optIdx) => {
+            let stateClass = "";
+            if (isGraded) {
+              if (optIdx === q.answer) stateClass = "correct";
+              else if (chosen === optIdx) stateClass = "wrong";
+            }
+            const checkedAttr = chosen === optIdx ? "checked" : "";
+            return `
+              <label class="mcq-option ${stateClass}">
+                <input
+                  type="radio"
+                  name="mcq-${q.id}"
+                  value="${optIdx}"
+                  ${checkedAttr}
+                  onchange="selectMcqOption('${q.id}', ${optIdx})"
+                />
+                <span>${opt}</span>
+              </label>
+            `;
+          })
+          .join("");
+
+        const feedbackHtml = isGraded
+          ? `<div class="mcq-feedback"><strong>Explanation:</strong> ${q.explanation}</div>`
+          : "";
+
+        card.innerHTML = `
+          <span class="mcq-subject">${q.subject}</span>
+          <div class="mcq-question">${idx + 1}. ${q.question}</div>
+          <div class="mcq-options">${optionsHtml}</div>
+          ${feedbackHtml}
+        `;
+        mcqContainer.appendChild(card);
+      });
+    }
+
+    window.selectMcqOption = function (questionId, optIdx) {
+      selectedAnswers[questionId] = optIdx;
+    };
+
+    submitQuizBtn.addEventListener("click", () => {
+      const list = getFilteredMcqs();
+      let score = 0;
+      list.forEach((q) => {
+        if (selectedAnswers[q.id] === q.answer) score += 1;
+      });
+      isGraded = true;
+      mcqScore.textContent = `Score: ${score} / ${list.length}`;
+      renderMcqs();
+    });
+
+    resetQuizBtn.addEventListener("click", () => {
+      selectedAnswers = {};
+      isGraded = false;
+      mcqScore.textContent = `Score: 0 / ${getFilteredMcqs().length}`;
+      renderMcqs();
+    });
+
+    mcqSubjectFilter.addEventListener("change", () => {
+      isGraded = false;
+      mcqScore.textContent = `Score: 0 / ${getFilteredMcqs().length}`;
+      renderMcqs();
+    });
+
+    mcqScore.textContent = `Score: 0 / ${mcqData.length}`;
+    renderMcqs();
+  </script>
+</body>
+</html>
